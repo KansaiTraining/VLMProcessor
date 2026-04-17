@@ -60,3 +60,59 @@ $ uv run python backend/app/scripts/test_prompt_service.py
 2026-04-17 18:44:14.575 | INFO     | __main__:main:48 - Final response: provider=<Provider.OLLAMA: 'ollama'> model='llava' prompt='Who is Jean Luc Picard?' response=' Jean-Luc Picard is a fictional character from the Star Trek franchise. He is played by actor Patrick Stewart and appears in several television series and films, most notably as the captain of the USS Enterprise in the television series Star Trek: The Next Generation and its subsequent feature films.\n\nPicard is known for his leadership, intelligence, and calm demeanor in the face of difficult situations. He is also known for his love of tea and his appreciation of literature and art.\n\nThe character has been well-received by audiences and critics alike, and he is considered an iconic figure in the Star Trek franchise. ' metadata={'model': 'llava', 'created_at': '2026-04-17T09:44:14.571699305Z', 'response': ' Jean-Luc Picard is a fictional character from the Star Trek franchise. He is played by actor Patrick Stewart and appears in several television series and films, most notably as the captain of the USS Enterprise in the television series Star Trek: The Next Generation and its subsequent feature films.\n\nPicard is known for his leadership, intelligence, and calm demeanor in the face of difficult situations. He is also known for his love of tea and his appreciation of literature and art.\n\nThe character has been well-received by audiences and critics alike, and he is considered an iconic figure in the Star Trek franchise. ', 'done': True, 'done_reason': 'stop', 'context': [733, 16289, 28793, 6526, 349, 6719, 6689, 17321, 488, 28804, 733, 28748, 16289, 28793, 6719, 28733, 27921, 17321, 488, 349, 264, 24138, 1479, 3233, 477, 272, 7383, 9485, 28729, 21014, 28723, 650, 349, 4226, 486, 10964, 13687, 20681, 304, 8045, 297, 2856, 8575, 3518, 304, 9922, 28725, 1080, 27886, 390, 272, 13565, 302, 272, 22961, 27018, 297, 272, 8575, 3518, 7383, 9485, 28729, 28747, 415, 8580, 26802, 304, 871, 14235, 4480, 9922, 28723, 13, 13, 28753, 294, 488, 349, 2651, 354, 516, 9802, 28725, 10895, 28725, 304, 10325, 340, 13646, 271, 297, 272, 2105, 302, 3796, 11846, 28723, 650, 349, 835, 2651, 354, 516, 2016, 302, 9510, 304, 516, 26020, 302, 11354, 304, 1524, 28723, 13, 13, 1014, 3233, 659, 750, 1162, 28733, 267, 9110, 486, 24460, 304, 20557, 21892, 28725, 304, 400, 349, 4525, 396, 9460, 294, 5248, 297, 272, 7383, 9485, 28729, 21014, 28723, 28705], 'total_duration': 2620559745, 'load_duration': 1583654506, 'prompt_eval_count': 15, 'prompt_eval_duration': 108332095, 'eval_count': 134, 'eval_duration': 928037560}
 
 ```
+
+## API
+
+We implemented the FastAPI API and we can call it from curl or __the Swagger interface__ at http://127.0.0.1:8000/docs after running
+
+```bash
+$ uv run uvicorn backend.app.api.main:app --reload
+INFO:     Will watch for changes in these directories: ['/home/aliaga/MyWork/2026/ITS/VLMProcessor/VLMProcessor']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [621787] using StatReload
+INFO:     Started server process [621789]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+```
+
+For example one call to Ollama
+
+```json
+{
+  "provider": "ollama",
+  "model": "llava",
+  "prompt": "Who is Commander Riker in Star Trek? Answer briefly and accurately."
+}
+```
+we get
+```bash
+2026-04-17 19:05:38.617 | INFO     | backend.app.api.main:infer:34 - Received request for provider=Provider.OLLAMA
+2026-04-17 19:05:38.617 | INFO     | backend.app.clients.ollama_client:send_prompt:47 - Sending payload to Ollama: ['model', 'prompt', 'options', 'stream']
+2026-04-17 19:05:39.256 | INFO     | backend.app.services.prompt_service:handle_prompt:23 - Received result from ollama client
+2026-04-17 19:05:39.257 | SUCCESS  | backend.app.api.main:infer:37 - Final response: provider=<Provider.OLLAMA: 'ollama'> model='llava' prompt='Who is Commander Riker in Star Trek? Answer briefly and accurately.' response=' Commander William Riker is a fictional character from the Star Trek franchise, portrayed by actor Jonathan Frakes. He is the first officer on the USS Enterprise-D under Captain Jean-Luc Picard, and later serves as the captain of several other ships in the Star Trek universe. ' metadata={'model': 'llava', 'created_at': '2026-04-17T10:05:39.252230975Z', 'response': ' Commander William Riker is a fictional character from the Star Trek franchise, portrayed by actor Jonathan Frakes. He is the first officer on the USS Enterprise-D under Captain Jean-Luc Picard, and later serves as the captain of several other ships in the Star Trek universe. ', 'done': True, 'done_reason': 'stop', 'context': [733, 16289, 28793, 6526, 349, 22690, 399, 9225, 297, 7383, 9485, 28729, 28804, 26307, 15643, 304, 24329, 28723, 733, 28748, 16289, 28793, 22690, 4246, 399, 9225, 349, 264, 24138, 1479, 3233, 477, 272, 7383, 9485, 28729, 21014, 28725, 2248, 16152, 486, 10964, 16656, 1361, 1593, 28723, 650, 349, 272, 907, 8119, 356, 272, 22961, 27018, 28733, 28757, 916, 11410, 6719, 28733, 27921, 17321, 488, 28725, 304, 2062, 14449, 390, 272, 13565, 302, 2856, 799, 11296, 297, 272, 7383, 9485, 28729, 11717, 28723, 28705], 'total_duration': 462818788, 'load_duration': 7857692, 'prompt_eval_count': 23, 'prompt_eval_duration': 21635034, 'eval_count': 62, 'eval_duration': 432886175}
+INFO:     127.0.0.1:47910 - "POST /infer HTTP/1.1" 200 OK
+```
+
+
+and one call to fake bedrock
+
+```json
+{
+  "provider": "bedrock",
+  "model": "anything",
+  "prompt": "What am I eating?"
+}
+```
+we get
+
+```bash
+2026-04-17 19:07:20.113 | INFO     | backend.app.api.main:infer:34 - Received request for provider=Provider.BEDROCK
+2026-04-17 19:07:20.113 | INFO     | backend.app.clients.bedrock_client:send_prompt:38 - Sending payload to Bedrock API: ['query', 'temperature', 'model', 'system', 'max_new_tokens']
+2026-04-17 19:07:22.353 | INFO     | backend.app.services.prompt_service:handle_prompt:23 - Received result from bedrock client
+2026-04-17 19:07:22.353 | SUCCESS  | backend.app.api.main:infer:37 - Final response: provider=<Provider.BEDROCK: 'bedrock'> model='anything' prompt='What am I eating?' response='This could be a grilled meat dish.' metadata={'query': 'What am I eating?', 'image_received': False, 'temperature': 0.7, 'response': 'This could be a grilled meat dish.'}
+INFO:     127.0.0.1:51968 - "POST /infer HTTP/1.1" 200 OK
+```
+
+
+
+

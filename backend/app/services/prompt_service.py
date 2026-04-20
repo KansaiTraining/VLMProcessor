@@ -9,7 +9,7 @@ class PromptService:
         self.router = router
 
     async def handle_prompt(self, request: PromptRequest) -> PromptResponse:
-        client = self.router.get_client(request.provider)
+        client = self.router.get_client(request.provider, request.model)
 
         result = await client.send_prompt(
             model=request.model,

@@ -8,6 +8,7 @@ from backend.app.clients.bedrock_client import BedrockClient
 from backend.app.services.llm_router import LLMRouter
 from backend.app.services.prompt_service import PromptService
 from backend.app.schemas.prompt_schemas import PromptRequest, PromptResponse, Provider
+from backend.app.core.model_registry import ModelRegistry
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -30,7 +31,8 @@ async def lifespan(app: FastAPI):
         {
             Provider.OLLAMA: ollama_client,
             Provider.BEDROCK: bedrock_client,
-        }
+        },
+        model_registry=ModelRegistry(config_path="backend/app/core/models.yaml"),
     )
 
     prompt_service = PromptService(router)

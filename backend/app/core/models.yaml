@@ -1,0 +1,11 @@
+providers:
+  ollama:
+    models:
+      - llava:latest
+      - bakllava:latest
+      - llama3.2-vision:latest
+
+  bedrock:
+    models:
+      - anthropic.claude-3-sonnet
+      - anthropic.claude-3-haiku

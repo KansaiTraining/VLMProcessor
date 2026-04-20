@@ -3,15 +3,22 @@ from backend.app.clients import bedrock_client
 from backend.app.clients.base import LLMClient
 from backend.app.schemas.prompt_schemas import Provider
 
+from backend.app.core.model_registry import ModelRegistry
+from backend.app.core.exceptions import ProviderNotSupportedError
+
 
 class LLMRouter:
-    def __init__(self, clients: Dict[Provider, LLMClient]):
+    def __init__(
+        self, clients: Dict[Provider, LLMClient], model_registry: ModelRegistry
+    ):
         self.clients = clients
+        self.model_registry = model_registry
 
-    def get_client(self, provider: Provider) -> LLMClient:
+    def get_client(self, provider: Provider, model: str) -> LLMClient:
         if provider not in self.clients:
-            raise ValueError(f"Provider '{provider}' is not configured")
+            raise ProviderNotSupportedError(f"Provider '{provider}' is not configured")
 
+        self.model_registry.validate(provider, model)
         return self.clients[provider]
 
 

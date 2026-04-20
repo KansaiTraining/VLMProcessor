@@ -4,6 +4,11 @@ from loguru import logger
 import asyncio
 import fire
 
+from backend.app.core.exceptions import (
+    LLMConnectionError,
+    LLMResponseError,
+)
+
 
 class BedrockClient:
     def __init__(self, base_url: str):
@@ -40,10 +45,20 @@ class BedrockClient:
         try:
             response = await self.client.post("/infer", json=payload)
             response.raise_for_status()
-            return response.json()
         except httpx.HTTPError as e:
             logger.error(f"Bedrock request failed: {e}")
-            raise
+            raise LLMConnectionError("Bedrock request failed") from e
+        try:
+            data = response.json()
+        except ValueError as e:
+            logger.error("Invalid JSON response from Bedrock API")
+            raise LLMResponseError("Invalid response from Bedrock") from e
+
+        if "response" not in data:
+            logger.error(f"Unexpected response format from Bedrock API: {data}")
+            raise LLMResponseError("Unexpected response format from Bedrock")
+
+        return data
 
     async def close(self):
         await self.client.aclose()

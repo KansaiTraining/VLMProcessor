@@ -7,6 +7,13 @@ from backend.app.clients.bedrock_client import BedrockClient
 from backend.app.services.llm_router import LLMRouter
 from backend.app.services.prompt_service import PromptService
 from backend.app.schemas.prompt_schemas import PromptRequest, PromptResponse, Provider
+
+from fastapi import HTTPException
+from backend.app.core.exceptions import (
+    LLMConnectionError,
+    ProviderNotSupportedError,
+)
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -33,7 +40,18 @@ prompt_service = PromptService(router)
 async def infer(request: PromptRequest):
     logger.info(f"Received request for provider={request.provider}")
 
-    response = await prompt_service.handle_prompt(request)
+    try:
+        response = await prompt_service.handle_prompt(request)
+    except ProviderNotSupportedError as e:
+        logger.error(f"Provider not supported: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+    except LLMConnectionError as e:
+        logger.error(f"LLM connection error: {e}")
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        logger.error(f"Unexpected error: {e}")
+        raise HTTPException(status_code=500, detail="Internal server error")
+
     logger.success(f"Final response: {response}")
 
     return response

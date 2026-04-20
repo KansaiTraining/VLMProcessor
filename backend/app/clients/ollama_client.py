@@ -4,6 +4,11 @@ from loguru import logger
 import asyncio
 import fire
 
+from backend.app.core.exceptions import (
+    LLMConnectionError,
+    LLMResponseError,
+)
+
 
 class OllamaClient:
     def __init__(self, base_url: str = "http://localhost:11434"):
@@ -49,10 +54,19 @@ class OllamaClient:
         try:
             response = await self.client.post("/api/generate", json=payload)
             response.raise_for_status()
-            return response.json()
         except httpx.HTTPError as e:
             logger.error(f"Ollama request failed: {e}")
-            raise
+            raise LLMConnectionError("Ollama request failed") from e
+        try:
+            data = response.json()
+        except ValueError as e:
+            logger.error("Invalid JSON response from Ollama")
+            raise LLMResponseError("Invalid response from Ollama") from e
+        
+        if "response" not in data: # and "output" not in data:
+            logger.error(f"Ollama response missing 'response' field: {data}")
+            raise LLMResponseError("Unexpected response format from Ollama")
+        return data
 
     async def close(self):
         await self.client.aclose()

@@ -5,6 +5,7 @@ from backend.app.schemas.prompt_schemas import Provider
 
 from backend.app.core.model_registry import ModelRegistry
 from backend.app.core.exceptions import ProviderNotSupportedError
+from loguru import logger
 
 
 class LLMRouter:
@@ -16,6 +17,7 @@ class LLMRouter:
 
     def get_client(self, provider: Provider, model: str) -> LLMClient:
         if provider not in self.clients:
+            logger.error(f"Provider '{provider}' not configured in router")
             raise ProviderNotSupportedError(f"Provider '{provider}' is not configured")
 
         self.model_registry.validate(provider, model)

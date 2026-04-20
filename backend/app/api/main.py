@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request
+from contextlib import asynccontextmanager
 from loguru import logger
 import os
 
@@ -11,26 +12,65 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-app = FastAPI()
+
+def get_prompt_service(request: Request):
+    return request.app.state.prompt_service
 
 
-# --- Initialize dependencies (simple version for now) ---
-ollama_client = OllamaClient(base_url=os.getenv("OLLAMA_BASE_URL"))
-bedrock_client = BedrockClient(base_url=os.getenv("BEDROCK_BASE_URL"))
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Starting API")
 
-router = LLMRouter(
-    {
-        Provider.OLLAMA: ollama_client,
-        Provider.BEDROCK: bedrock_client,
-    }
-)
+    # --- Create clients ---
+    ollama_client = OllamaClient(base_url=os.getenv("OLLAMA_BASE_URL"))
+    bedrock_client = BedrockClient(base_url=os.getenv("BEDROCK_BASE_URL"))
 
-prompt_service = PromptService(router)
+    # --- Router + service ---
+    router = LLMRouter(
+        {
+            Provider.OLLAMA: ollama_client,
+            Provider.BEDROCK: bedrock_client,
+        }
+    )
+
+    prompt_service = PromptService(router)
+
+    # Store in app state (important!)
+    app.state.prompt_service = prompt_service
+    app.state.ollama_client = ollama_client
+    app.state.bedrock_client = bedrock_client
+
+    yield
+
+    # --- Shutdown ---
+    logger.info("Shutting down API")
+
+    await ollama_client.close()
+    await bedrock_client.close()
+
+
+app = FastAPI(title="VLM Processor API", lifespan=lifespan)
+
+
+# # --- Initialize dependencies (simple version for now) ---
+# ollama_client = OllamaClient(base_url=os.getenv("OLLAMA_BASE_URL"))
+# bedrock_client = BedrockClient(base_url=os.getenv("BEDROCK_BASE_URL"))
+
+# router = LLMRouter(
+#     {
+#         Provider.OLLAMA: ollama_client,
+#         Provider.BEDROCK: bedrock_client,
+#     }
+# )
+
+# prompt_service = PromptService(router)
 
 
 # --- Endpoint ---
 @app.post("/infer", response_model=PromptResponse)
-async def infer(request: PromptRequest):
+async def infer(
+    request: PromptRequest, prompt_service: PromptService = Depends(get_prompt_service)
+):
     logger.info(f"Received request for provider={request.provider}")
 
     response = await prompt_service.handle_prompt(request)
@@ -39,8 +79,14 @@ async def infer(request: PromptRequest):
     return response
 
 
-# --- Shutdown (IMPORTANT for async clients) ---
-@app.on_event("shutdown")
-async def shutdown_event():
-    await ollama_client.close()
-    await bedrock_client.close()
+# @app.post("/infer", response_model=PromptResponse)
+# async def infer(request: PromptRequest, http_request: Request):
+#     service: PromptService = http_request.app.state.prompt_service
+
+#     return await service.handle_prompt(request)
+
+# # --- Shutdown (IMPORTANT for async clients) ---
+# @app.on_event("shutdown")
+# async def shutdown_event():
+#     await ollama_client.close()
+#     await bedrock_client.close()

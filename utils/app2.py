@@ -220,21 +220,35 @@ with gr.Blocks(title="LLM API Tester") as demo:
     gr.Markdown("---")
     gr.Markdown("### 🧩 JSON Schema Builder")
 
-    enable_schema = gr.Checkbox(value=False)
+    enable_schema = gr.Checkbox(
+        label="Enable JSON Schema Builder",
+        value=False,
+        info="Check this to define a custom output schema",
+    )
 
     with gr.Group(visible=False) as schema_group:
         with gr.Row():
-            field_name = gr.Textbox(label="Field Name")
-            field_type = gr.Dropdown(
-                choices=["string", "integer", "boolean", "number"],
-                value="string",
-            )
-            is_required = gr.Checkbox(value=True)
+            with gr.Column(scale=1):
+                field_name = gr.Textbox(
+                    label="Field Name",
+                    placeholder="e.g., age, available",
+                )
+                field_type = gr.Dropdown(
+                    choices=["integer", "boolean", "string", "number"],
+                    label="Data Type",
+                    value="string",
+                )
+                is_required = gr.Checkbox(
+                    label="Required Field", value=True
+                )
+                add_btn = gr.Button("Add Field", variant="primary")
+                clear_btn = gr.Button("Clear All", variant="secondary")
 
-            add_btn = gr.Button("Add Field")
-            clear_btn = gr.Button("Clear")
-
-        schema_output = gr.JSON(value=builder.schema)
+            with gr.Column(scale=2):
+                schema_output = gr.JSON(
+                    label="Generated JSON Schema",
+                    value=builder.schema,
+                )
 
         add_btn.click(
             fn=builder.add_field,

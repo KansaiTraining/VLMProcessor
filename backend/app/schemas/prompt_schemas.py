@@ -1,5 +1,5 @@
 from pydantic import BaseModel, field_validator
-from typing import Optional, Dict, List, Any
+from typing import Optional, Dict, List, Any, Union
 from enum import Enum
 
 
@@ -16,6 +16,16 @@ class PromptRequest(BaseModel):
     system: Optional[str] = None
     temperature: float = 0.7
     max_new_tokens: int = 2048
+
+    # 👇 NEW
+    format: Optional[Union[str, Dict[str, Any]]] = None
+
+    @field_validator("format")
+    @classmethod
+    def validate_format(cls, v):
+        if isinstance(v, str) and v != "json":
+            raise ValueError("format string must be 'json'")
+        return v
 
     @field_validator("system", mode="before")
     @classmethod

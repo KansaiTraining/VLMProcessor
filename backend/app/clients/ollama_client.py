@@ -1,9 +1,9 @@
 import httpx
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional, List, Union
 from loguru import logger
 import asyncio
 import fire
-
+import json
 
 class OllamaClient:
     def __init__(self, base_url: str = "http://localhost:11434"):
@@ -18,6 +18,7 @@ class OllamaClient:
         system: Optional[str] = None,
         temperature: float = 0.7,
         max_new_tokens: int = 2048,
+        format: Optional[Union[str, Dict[str, Any]]] = None,  # 👈 NEW
     ) -> Dict[str, Any]:
         payload = {
             "model": model,
@@ -28,6 +29,11 @@ class OllamaClient:
             },
             "stream": False,
         }
+
+        # 👇 NEW: format handling
+        if format:
+            logger.debug(f"Using format: {format}")
+            payload["format"] = format
 
         if system and system.strip():
             logger.debug(f"System prompt passed {system}")
@@ -70,8 +76,23 @@ class OllamaCLI:
         system: Optional[str] = None,
         temperature: float = 0.7,
         max_new_tokens: int = 2048,
+        format: Optional[str] = None,  # 👈 NEW (string from CLI)
     ):
         async def _run():
+            parsed_format: Optional[Union[str, Dict[str, Any]]] = None
+
+            # 👇 Handle format input
+            if format:
+                if format == "json":
+                    parsed_format = "json"
+                else:
+                    try:
+                        parsed_format = json.loads(format)  # assume schema JSON string
+                    except json.JSONDecodeError:
+                        raise ValueError(
+                            "Format must be 'json' or a valid JSON schema string"
+                        )
+                    
             result = await self.client.send_prompt(
                 model=model,
                 prompt=prompt,
@@ -79,6 +100,7 @@ class OllamaCLI:
                 system=system,
                 temperature=temperature,
                 max_new_tokens=max_new_tokens,
+                format=parsed_format,  # 👈 pass it
             )
             await self.client.close()
             return {

@@ -18,6 +18,7 @@ class PromptService:
             system=request.system,
             temperature=request.temperature,
             max_new_tokens=request.max_new_tokens,
+            format=request.format,  # 👈 IMPORTANT
         )
 
         logger.info(f"Received result from {request.provider.value} client")

@@ -26,6 +26,8 @@ def submit_with_system(
     temperature,
     model,
     provider,
+    schema,
+    format_mode,
 ):
     try:
         image_b64 = encode_image(image)
@@ -37,6 +39,12 @@ def submit_with_system(
             "system": system,
             "temperature": temperature,
         }
+
+        # Format handling
+        if format_mode == "json":
+            payload["format"] = "json"
+        elif format_mode == "schema" and schema:
+            payload["format"] = schema
 
         if image_b64:
             payload["images"] = [image_b64]
@@ -220,6 +228,13 @@ with gr.Blocks(title="LLM API Tester") as demo:
     gr.Markdown("---")
     gr.Markdown("### 🧩 JSON Schema Builder")
 
+    format_mode = gr.Radio(
+        choices=["none", "json", "schema"],
+        value="none",
+        label="Output Format",
+        info="Choose structured output format"
+    )
+
     enable_schema = gr.Checkbox(
         label="Enable JSON Schema Builder",
         value=False,
@@ -286,6 +301,8 @@ with gr.Blocks(title="LLM API Tester") as demo:
             temperature_input,
             model_input,
             provider_input,
+            schema_output,   # 👈 already exists
+            format_mode,     # 👈 NEW
         ],
         outputs=output_text,
     )

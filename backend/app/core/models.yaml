@@ -9,3 +9,7 @@ providers:
     models:
       - anthropic.claude-3-sonnet
       - anthropic.claude-3-haiku
+  
+  altbedrock:
+    models:
+      - apac.anthropic.claude-sonnet-4-20250514-v1:0

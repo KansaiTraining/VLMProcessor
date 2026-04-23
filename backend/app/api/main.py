@@ -5,6 +5,7 @@ import os
 
 from backend.app.clients.ollama_client import OllamaClient
 from backend.app.clients.bedrock_client import BedrockClient
+from backend.app.clients.altbedrock_client import AltBedrockClient
 from backend.app.services.llm_router import LLMRouter
 from backend.app.services.prompt_service import PromptService
 from backend.app.schemas.prompt_schemas import PromptRequest, PromptResponse, Provider
@@ -33,12 +34,16 @@ async def lifespan(app: FastAPI):
     # --- Create clients ---
     ollama_client = OllamaClient(base_url=os.getenv("OLLAMA_BASE_URL"))
     bedrock_client = BedrockClient(base_url=os.getenv("BEDROCK_BASE_URL"))
+    altbedrock_client = AltBedrockClient(
+        base_url=os.getenv("ALTBEDROCK_BASE_URL", "http://localhost:8001")
+    )
 
     # --- Router + service ---
     router = LLMRouter(
         {
             Provider.OLLAMA: ollama_client,
             Provider.BEDROCK: bedrock_client,
+            Provider.ALTBEDROCK: altbedrock_client,
         },
         model_registry=ModelRegistry(config_path="backend/app/core/models.yaml"),
     )

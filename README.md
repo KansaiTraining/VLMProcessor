@@ -38,6 +38,25 @@ temperature:    0.7
 response:       This might be a dessert, possibly cake.
 ```
 
+### Alternative Bedrock Client
+
+We have received a Bedrock Key that we can use to call Bedrock models directly. 
+Since we don't want to use `boto3` directly, we developed a small FastAPI service (on `altBedrock/app.py`). Write your Bedrock API on a file named `BEDROCK_KEY` in the same folder and then run 
+
+```bash
+$ uvicorn altBedrock.app:app --host 0.0.0.0 --port 8001
+```
+Then in another terminal you can run the client CLI
+
+```bash
+$ uv run python backend/app/clients/altbedrock.py send_prompt -model="apac.anthropic.claude-sonnet-4-20250514-v1:0" --prompt="Write a haiku about MLflow"
+2026-04-23 21:18:32.060 | INFO     | __main__:send_prompt:45 - Sending payload to AltBedrock API: ['prompt', 'model_id', 'temperature', 'max_tokens']
+text:     Here's a haiku about MLflow:  Models tracked with care, Experiments flow like rivers— ML ops made clear.
+usage:    {"inputTokens": 14, "outputTokens": 31, "totalTokens": 45, "cacheReadInputTokens": 0, "cacheWriteInputTokens": 0}
+model_id: apac.anthropic.claude-sonnet-4-20250514-v1:0
+
+```
+
 
 ## Services
 
@@ -113,6 +132,20 @@ we get
 INFO:     127.0.0.1:51968 - "POST /infer HTTP/1.1" 200 OK
 ```
 
-
-
+for alt bedrock we do
+```json
+{
+  "provider": "altbedrock",
+  "model": "apac.anthropic.claude-sonnet-4-20250514-v1:0",
+  "prompt": "Who is Darth Vader? Answer briefly and accurately."
+}
+```
+and we got
+```bash
+2026-04-23 22:41:14.643 | INFO     | backend.app.api.main:infer:89 - Received request for provider=Provider.ALTBEDROCK
+2026-04-23 22:41:14.653 | INFO     | backend.app.clients.altbedrock_client:send_prompt:50 - Sending payload to AltBedrock API: ['prompt', 'model_id', 'temperature', 'max_tokens']
+2026-04-23 22:41:20.369 | INFO     | backend.app.services.prompt_service:handle_prompt:24 - Received result from altbedrock client
+2026-04-23 22:41:20.379 | SUCCESS  | backend.app.api.main:infer:103 - Final response: provider=<Provider.ALTBEDROCK: 'altbedrock'> model='apac.anthropic.claude-sonnet-4-20250514-v1:0' prompt='Who is Darth Vader? Answer briefly and accurately.' response='' metadata={'text': 'Darth Vader is the main antagonist of the original Star Wars trilogy, a former Jedi Knight named Anakin Skywalker who turned to the dark side of the Force and became a Sith Lord serving the Galactic Empire. He is the father of Luke Skywalker and Princess Leia.', 'usage': {'inputTokens': 20, 'outputTokens': 73, 'totalTokens': 93, 'cacheReadInputTokens': 0, 'cacheWriteInputTokens': 0}, 'model_id': 'apac.anthropic.claude-sonnet-4-20250514-v1:0'}
+INFO:     127.0.0.1:42776 - "POST /infer HTTP/1.1" 200 OK
+```
 

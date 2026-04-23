@@ -6,6 +6,7 @@ from enum import Enum
 class Provider(str, Enum):
     OLLAMA = "ollama"
     BEDROCK = "bedrock"
+    ALTBEDROCK = "altbedrock"
 
 
 class PromptRequest(BaseModel):

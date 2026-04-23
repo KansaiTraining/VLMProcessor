@@ -19,6 +19,7 @@ class AltBedrockClient:
         system: Optional[str] = None,
         temperature: float = 0.7,
         max_new_tokens: int = 2048,
+        format: Optional[str] = None,  # 👈 add this
     ) -> Dict[str, Any]:
 
         payload: Dict[str, Any] = {
@@ -27,6 +28,10 @@ class AltBedrockClient:
             "temperature": temperature,
             "max_tokens": max_new_tokens,
         }
+
+        # ignore it for now
+        if format:
+            logger.debug(f"Format '{format}' ignored for Bedrock")
 
         # Optional system prompt → convert to messages format if needed later
         if system:

@@ -19,6 +19,7 @@ class BedrockClient:
         system: Optional[str] = None,
         temperature: float = 0.7,
         max_new_tokens: int = 2048,
+        format: Optional[str] = None,  # 👈 add this
     ) -> Dict[str, Any]:
 
         payload = {
@@ -29,6 +30,10 @@ class BedrockClient:
             "system": system,
             "max_new_tokens": max_new_tokens,
         }
+
+        # ignore it for now
+        if format:
+            logger.debug(f"Format '{format}' ignored for Bedrock")
 
         # For now our API expects single image
         if images:

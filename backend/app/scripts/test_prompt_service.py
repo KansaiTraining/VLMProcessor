@@ -7,6 +7,7 @@ from backend.app.clients.bedrock_client import BedrockClient
 from backend.app.services.llm_router import LLMRouter
 from backend.app.services.prompt_service import PromptService
 from backend.app.schemas.prompt_schemas import PromptRequest, Provider
+from backend.app.core.model_registry import ModelRegistry
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -29,7 +30,8 @@ async def main():
         {
             Provider.OLLAMA: ollama_client,
             Provider.BEDROCK: bedrock_client,
-        }
+        },
+         model_registry=ModelRegistry(config_path="backend/app/core/models.yaml"),
     )
 
     # Service
@@ -37,10 +39,10 @@ async def main():
 
     # Request
     request = PromptRequest(
-        provider=Provider.OLLAMA, model="llava", prompt="Who is Jean Luc Picard?"
+        provider=Provider.OLLAMA, model="llava:latest", prompt="Who is Jean Luc Picard?"
     )
     # request = PromptRequest(
-    #     provider=Provider.BEDROCK, model="fake-model", prompt="What is this image?"
+    #     provider=Provider.BEDROCK, model="anthropic.claude-3-haiku", prompt="What is this image?"
     # )
 
     try:

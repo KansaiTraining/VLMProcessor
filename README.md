@@ -80,7 +80,7 @@ For example one call to Ollama
 ```json
 {
   "provider": "ollama",
-  "model": "llava",
+  "model": "llava:latest",
   "prompt": "Who is Commander Riker in Star Trek? Answer briefly and accurately."
 }
 ```
@@ -99,7 +99,7 @@ and one call to fake bedrock
 ```json
 {
   "provider": "bedrock",
-  "model": "anything",
+  "model": "anthropic.claude-3-haiku",
   "prompt": "What am I eating?"
 }
 ```

@@ -78,14 +78,18 @@ app = FastAPI(title="VLM Processor API", lifespan=lifespan)
 #     }
 # )
 
-# prompt_service = PromptService(router)
-
+## prompt_service = PromptService(router)
+# @app.post("/infer")
+# async def infer(request: Request):
+#     body = await request.json()
+#     logger.debug(f"RAW BODY: {body}")
 
 # --- Endpoint ---
 @app.post("/infer", response_model=PromptResponse)
 async def infer(
     request: PromptRequest, prompt_service: PromptService = Depends(get_prompt_service)
 ):
+    logger.debug(f"Request.images = {request.images}")
     logger.info(f"Received request for provider={request.provider}")
 
     try:

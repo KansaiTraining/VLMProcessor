@@ -41,7 +41,9 @@ response:       This might be a dessert, possibly cake.
 ### Alternative Bedrock Client
 
 We have received a Bedrock Key that we can use to call Bedrock models directly. 
-Since we don't want to use `boto3` directly, we developed a small FastAPI service (on `altBedrock/app.py`). Write your Bedrock API on a file named `BEDROCK_KEY` in the same folder and then run 
+Since we don't want to use `boto3` directly, we developed a small FastAPI service (on `altBedrock/app.py`). 
+
+__Write your Bedrock API on a file named `BEDROCK_KEY` in the same folder__ and then run 
 
 ```bash
 $ uvicorn altBedrock.app:app --host 0.0.0.0 --port 8001
@@ -49,7 +51,7 @@ $ uvicorn altBedrock.app:app --host 0.0.0.0 --port 8001
 Then in another terminal you can run the client CLI
 
 ```bash
-$ uv run python backend/app/clients/altbedrock.py send_prompt -model="apac.anthropic.claude-sonnet-4-20250514-v1:0" --prompt="Write a haiku about MLflow"
+$ uv run python backend/app/clients/altbedrock_client.py send_prompt -model="apac.anthropic.claude-sonnet-4-20250514-v1:0" --prompt="Write a haiku about MLflow"
 2026-04-23 21:18:32.060 | INFO     | __main__:send_prompt:45 - Sending payload to AltBedrock API: ['prompt', 'model_id', 'temperature', 'max_tokens']
 text:     Here's a haiku about MLflow:  Models tracked with care, Experiments flow like rivers— ML ops made clear.
 usage:    {"inputTokens": 14, "outputTokens": 31, "totalTokens": 45, "cacheReadInputTokens": 0, "cacheWriteInputTokens": 0}
@@ -77,6 +79,14 @@ $ uv run python backend/app/scripts/test_prompt_service.py
 2026-04-17 18:44:11.668 | INFO     | backend.app.clients.ollama_client:send_prompt:47 - Sending payload to Ollama: ['model', 'prompt', 'options', 'stream']
 2026-04-17 18:44:14.574 | INFO     | backend.app.services.prompt_service:handle_prompt:23 - Received result from ollama client
 2026-04-17 18:44:14.575 | INFO     | __main__:main:48 - Final response: provider=<Provider.OLLAMA: 'ollama'> model='llava' prompt='Who is Jean Luc Picard?' response=' Jean-Luc Picard is a fictional character from the Star Trek franchise. He is played by actor Patrick Stewart and appears in several television series and films, most notably as the captain of the USS Enterprise in the television series Star Trek: The Next Generation and its subsequent feature films.\n\nPicard is known for his leadership, intelligence, and calm demeanor in the face of difficult situations. He is also known for his love of tea and his appreciation of literature and art.\n\nThe character has been well-received by audiences and critics alike, and he is considered an iconic figure in the Star Trek franchise. ' metadata={'model': 'llava', 'created_at': '2026-04-17T09:44:14.571699305Z', 'response': ' Jean-Luc Picard is a fictional character from the Star Trek franchise. He is played by actor Patrick Stewart and appears in several television series and films, most notably as the captain of the USS Enterprise in the television series Star Trek: The Next Generation and its subsequent feature films.\n\nPicard is known for his leadership, intelligence, and calm demeanor in the face of difficult situations. He is also known for his love of tea and his appreciation of literature and art.\n\nThe character has been well-received by audiences and critics alike, and he is considered an iconic figure in the Star Trek franchise. ', 'done': True, 'done_reason': 'stop', 'context': [733, 16289, 28793, 6526, 349, 6719, 6689, 17321, 488, 28804, 733, 28748, 16289, 28793, 6719, 28733, 27921, 17321, 488, 349, 264, 24138, 1479, 3233, 477, 272, 7383, 9485, 28729, 21014, 28723, 650, 349, 4226, 486, 10964, 13687, 20681, 304, 8045, 297, 2856, 8575, 3518, 304, 9922, 28725, 1080, 27886, 390, 272, 13565, 302, 272, 22961, 27018, 297, 272, 8575, 3518, 7383, 9485, 28729, 28747, 415, 8580, 26802, 304, 871, 14235, 4480, 9922, 28723, 13, 13, 28753, 294, 488, 349, 2651, 354, 516, 9802, 28725, 10895, 28725, 304, 10325, 340, 13646, 271, 297, 272, 2105, 302, 3796, 11846, 28723, 650, 349, 835, 2651, 354, 516, 2016, 302, 9510, 304, 516, 26020, 302, 11354, 304, 1524, 28723, 13, 13, 1014, 3233, 659, 750, 1162, 28733, 267, 9110, 486, 24460, 304, 20557, 21892, 28725, 304, 400, 349, 4525, 396, 9460, 294, 5248, 297, 272, 7383, 9485, 28729, 21014, 28723, 28705], 'total_duration': 2620559745, 'load_duration': 1583654506, 'prompt_eval_count': 15, 'prompt_eval_duration': 108332095, 'eval_count': 134, 'eval_duration': 928037560}
+```
+or
+
+```bash
+$ uv run python backend/app/scripts/test_prompt_service.py 
+2026-04-24 11:43:53.354 | INFO     | backend.app.clients.altbedrock_client:send_prompt:50 - Sending payload to AltBedrock API: ['prompt', 'model_id', 'temperature', 'max_tokens']
+2026-04-24 11:44:05.342 | INFO     | backend.app.services.prompt_service:handle_prompt:24 - Received result from altbedrock client
+2026-04-24 11:44:05.342 | INFO     | __main__:main:58 - Final response: provider=<Provider.ALTBEDROCK: 'altbedrock'> model='apac.anthropic.claude-sonnet-4-20250514-v1:0' prompt='Who is Darth Vader?' response='' metadata={'text': 'Darth Vader is one of the most iconic characters from the Star Wars franchise. He\'s a central figure who appears as the primary antagonist in the original Star Wars trilogy (Episodes IV-VI) and whose origin story is told in the prequel trilogy (Episodes I-III).\n\nKey facts about Darth Vader:\n\n**Identity**: He was originally Anakin Skywalker, a Jedi Knight who turned to the dark side of the Force and became a Sith Lord.\n\n**Appearance**: Known for his distinctive black armor, cape, and helmet, along with his mechanical breathing sound.\n\n**Role**: Serves as a Dark Lord of the Sith under Emperor Palpatine in the Galactic Empire.\n\n**Family**: Father to Luke Skywalker and Princess Leia, and husband to Padmé Amidala.\n\n**Character Arc**: His story is ultimately one of fall and redemption - from a promising Jedi, to a feared Sith Lord, to finally finding redemption through his love for his son Luke.\n\n**Cultural Impact**: Vader has become one of the most recognizable villains in popular culture, known for memorable quotes like "I am your father" and "The Force is strong with this one."\n\nThe character was created by George Lucas and has been portrayed by various actors, most notably James Earl Jones providing the iconic voice.', 'usage': {'inputTokens': 15, 'outputTokens': 302, 'totalTokens': 317, 'cacheReadInputTokens': 0, 'cacheWriteInputTokens': 0}, 'model_id': 'apac.anthropic.claude-sonnet-4-20250514-v1:0'}
 
 ```
 

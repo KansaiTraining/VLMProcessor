@@ -4,6 +4,8 @@ from loguru import logger
 import asyncio
 import fire
 import json
+import base64
+from pathlib import Path
 
 class OllamaClient:
     def __init__(self, base_url: str = "http://localhost:11434"):
@@ -30,6 +32,7 @@ class OllamaClient:
             "stream": False,
         }
 
+        logger.debug(images)
         # 👇 NEW: format handling
         if format:
             logger.debug(f"Using format: {format}")
@@ -42,12 +45,27 @@ class OllamaClient:
         if images:
             logger.debug(f"{len(images)} images have been passed")
             clean_images = []
+
             for img in images:
-                if img.startswith("data:image"):
+                # Case 1: data URL (Gradio / browser)
+                if isinstance(img, str) and img.startswith("data:image"):
                     _, b64data = img.split(",", 1)
                     clean_images.append(b64data)
+
+                # Case 2: file path → convert to base64
+                elif isinstance(img, str) and Path(img).exists() and Path(img).is_file():
+                    try:
+                        encoded = base64.b64encode(Path(img).read_bytes()).decode("utf-8")
+                        clean_images.append(encoded)
+                        logger.debug(f"Encoded image from path: {img}")
+                    except Exception as e:
+                        logger.error(f"Failed to read image {img}: {e}")
+                        continue
+
+                # Case 3: assume already base64
                 else:
                     clean_images.append(img)
+
             payload["images"] = clean_images
 
         logger.info(f"Sending payload to Ollama: {list(payload.keys())}")

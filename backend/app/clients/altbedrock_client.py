@@ -40,6 +40,8 @@ class AltBedrockClient:
                 {"role": "user", "content": prompt},
             ]
             payload.pop("prompt", None)
+        
+        logger.debug(f"Constructed payload: {payload}")
 
         # ---- FUTURE: multimodal support ----
         # if images:

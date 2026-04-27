@@ -41,14 +41,14 @@ class AltBedrockClient:
             ]
             payload.pop("prompt", None)
         
-        logger.debug(f"Constructed payload: {payload}")
 
-        # ---- FUTURE: multimodal support ----
-        # if images:
-        #     logger.debug(f"{len(images)} images passed")
-        #     payload["images"] = images
+        # ---- NOW: multimodal support ----
+        if images:
+            logger.debug(f"{len(images)} images passed")
+            payload["images"] = images
         # -----------------------------------
 
+        logger.debug(f"Constructed payload: {payload}")
         logger.info(f"Sending payload to AltBedrock API: {list(payload.keys())}")
 
         try:

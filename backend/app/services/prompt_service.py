@@ -25,7 +25,7 @@ class PromptService:
         logger.trace(f"Full response: {result}")
 
         # Normalize response (important!)
-        response_text = result.get("response") or result.get("output") or ""
+        response_text = result.get("response") or result.get("output") or result.get("text") or ""
 
         return PromptResponse(
             provider=request.provider,

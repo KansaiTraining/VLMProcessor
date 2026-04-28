@@ -11,7 +11,8 @@ Here explanation
 There are the following clients:
 
 - Ollama client
-- Bedrock client
+- Bedrock client (this is fake and is not implemented due to several circumstances)
+- Alternative bedrock client. Since we became able to use a bedrock key, we are using this client that connects to a small _altBedrock_ fastAPI that connects directly to AWS bedrock. 
 
 ### Ollama client
 
@@ -24,18 +25,19 @@ response:    Jean-Luc Picard is a fictional character in the Star Trek franchise
 model:      llava
 eval_count: 66
 ```
+or with a photo of a dog
 
-### Bedrock client
-
-We are still using a fake client (we don't want to pay for bedrock use yet) but we can try (I have obscurd the url sorry) the API with
+![dog](imagen.jpg)
 
 ```bash
-$ uv run python backend/app/clients/bedrock_client.py --base_url https://XXXXXXXX.execute-api.us-east-1.amazonaws.com/dev send_prompt --model fake --prompt "what is in this image?"
-2026-04-17 16:19:28.381 | INFO     | __main__:send_prompt:38 - Sending payload to Bedrock API: ['query', 'temperature', 'model', 'system', 'max_new_tokens']
-query:          what is in this image?
-image_received: false
-temperature:    0.7
-response:       This might be a dessert, possibly cake.
+$ uv run python  backend/app/clients/ollama_client.py --base_url http://akasaki.kyoto.mdns.intra.sensetime.jp:11434 send_prompt --model llava:latest --prompt "what do you see in this image?" --images '["imagen.jpg"]'
+2026-04-28 13:41:45.743 | DEBUG    | __main__:send_prompt:43 - ['imagen.jpg']
+2026-04-28 13:41:45.743 | DEBUG    | __main__:send_prompt:54 - 1 images have been passed
+2026-04-28 13:41:45.744 | DEBUG    | __main__:send_prompt:68 - Encoded image from path: imagen.jpg
+2026-04-28 13:41:45.744 | INFO     | __main__:send_prompt:83 - Sending payload to Ollama: ['model', 'prompt', 'options', 'stream', 'images']
+response:    In the image, I see a golden-colored dog sitting on a sidewalk. The dog appears to be waiting patiently, possibly for its owner or someone it knows. Behind the dog, there is a grassy area with some trees and what looks like a path or road leading away from the camera. There's also a building in the background which could be an educational institution given the context of the photo. The dog has a collar and appears to be well-groomed. The lighting suggests it might be autumn, as indicated by the fallen leaves on the ground. 
+model:      llava:latest
+eval_count: 118
 ```
 
 ### Alternative Bedrock Client
@@ -58,7 +60,29 @@ usage:    {"inputTokens": 14, "outputTokens": 31, "totalTokens": 45, "cacheReadI
 model_id: apac.anthropic.claude-sonnet-4-20250514-v1:0
 
 ```
+and with the dog
+```bash
+$ uv run python  backend/app/clients/altbedrock_client.py send_prompt -model="apac.anthropic.claude-sonnet-4-20250514-v1:0" --prompt="what do you see in this image?"  --images '["imagen.jpg"]'
+2026-04-28 13:53:19.865 | DEBUG    | __main__:send_prompt:47 - 1 images passed
+2026-04-28 13:53:19.865 | DEBUG    | __main__:send_prompt:51 - Constructed payload: {'prompt': 'what do you see in this image?', 'model_id': 'apac.anthropic.claude-sonnet-4-20250514-v1:0', 'temperature': 0.7, 'max_tokens': 2048, 'images': ['imagen.jpg']}
+2026-04-28 13:53:19.865 | INFO     | __main__:send_prompt:52 - Sending payload to AltBedrock API: ['prompt', 'model_id', 'temperature', 'max_tokens', 'images']
+text:     I see an adorable golden retriever puppy sitting on a concrete sidewalk or pathway. The puppy has fluffy, light golden fur and is wearing a purple collar with what appears to be a name tag. The puppy's tongue is hanging out in a happy expression, and it's looking directly at the camera with bright, alert eyes.  The setting appears to be in front of a building with stone or brick architecture - you can see windows and steps in the background. There are fallen autumn leaves scattered on the concrete around the puppy, and green grass is visible on either side of the walkway. The scene has a lovely, peaceful residential or campus-like atmosphere.  The puppy looks very young and has that characteristic fluffy, soft coat that golden retriever puppies are known for. It's sitting in a perfect pose, making for a really charming photograph!
+usage:    {"inputTokens": 1578, "outputTokens": 184, "totalTokens": 1762, "cacheReadInputTokens": 0, "cacheWriteInputTokens": 0}
+model_id: apac.anthropic.claude-sonnet-4-20250514-v1:0
+```
 
+### Bedrock client
+__This client is on-hold__
+We are still using a fake client (we don't want to pay for bedrock use yet) but we can try (I have obscurd the url sorry) the API with
+
+```bash
+$ uv run python backend/app/clients/bedrock_client.py --base_url https://XXXXXXXX.execute-api.us-east-1.amazonaws.com/dev send_prompt --model fake --prompt "what is in this image?"
+2026-04-17 16:19:28.381 | INFO     | __main__:send_prompt:38 - Sending payload to Bedrock API: ['query', 'temperature', 'model', 'system', 'max_new_tokens']
+query:          what is in this image?
+image_received: false
+temperature:    0.7
+response:       This might be a dessert, possibly cake.
+```
 
 ## Services
 

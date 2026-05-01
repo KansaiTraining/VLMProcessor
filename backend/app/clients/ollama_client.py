@@ -7,6 +7,14 @@ import json
 import base64
 from pathlib import Path
 
+def is_base64(s: str) -> bool:
+    try:
+        base64.b64decode(s, validate=True)
+        return True
+    except Exception:
+        return False
+
+
 class OllamaClient:
     def __init__(self, base_url: str = "http://localhost:11434"):
         self.base_url = base_url
@@ -64,7 +72,11 @@ class OllamaClient:
 
                 # Case 3: assume already base64
                 else:
-                    clean_images.append(img)
+                    if is_base64(img):
+                        clean_images.append(img)
+                    else:
+                        logger.warning(f"Image input is not valid base64 or file path: {img}")
+                        continue
 
             payload["images"] = clean_images
 

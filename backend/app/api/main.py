@@ -1,7 +1,8 @@
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Request, UploadFile, File, Form
 from contextlib import asynccontextmanager
 from loguru import logger
 import os
+import base64
 
 from backend.app.clients.ollama_client import OllamaClient
 from backend.app.clients.bedrock_client import BedrockClient
@@ -67,23 +68,6 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="VLM Processor API", lifespan=lifespan)
 
 
-# # --- Initialize dependencies (simple version for now) ---
-# ollama_client = OllamaClient(base_url=os.getenv("OLLAMA_BASE_URL"))
-# bedrock_client = BedrockClient(base_url=os.getenv("BEDROCK_BASE_URL"))
-
-# router = LLMRouter(
-#     {
-#         Provider.OLLAMA: ollama_client,
-#         Provider.BEDROCK: bedrock_client,
-#     }
-# )
-
-## prompt_service = PromptService(router)
-# @app.post("/infer")
-# async def infer(request: Request):
-#     body = await request.json()
-#     logger.debug(f"RAW BODY: {body}")
-
 # --- Endpoint ---
 @app.post("/infer", response_model=PromptResponse)
 async def infer(
@@ -109,14 +93,56 @@ async def infer(
     return response
 
 
-# @app.post("/infer", response_model=PromptResponse)
-# async def infer(request: PromptRequest, http_request: Request):
-#     service: PromptService = http_request.app.state.prompt_service
+# -------------------------
+# NEW: Frontend-friendly endpoint
+# -------------------------
+@app.post("/infer-file", response_model=PromptResponse)
+async def infer_file(
+    provider: Provider = Form(...),
+    model: str = Form(...),
+    prompt: str = Form(...),
+    image_file: UploadFile = File(...),
+    system: str = Form(None),
+    temperature: float = Form(0.7),
+    max_new_tokens: int = Form(2048),
+    prompt_service: PromptService = Depends(get_prompt_service),
+):
+    logger.info(f"Received file upload for provider={provider}")
 
-#     return await service.handle_prompt(request)
+    try:
+        # --- Read binary ---
+        content = await image_file.read()
 
-# # --- Shutdown (IMPORTANT for async clients) ---
-# @app.on_event("shutdown")
-# async def shutdown_event():
-#     await ollama_client.close()
-#     await bedrock_client.close()
+        # --- Get MIME type ---
+        mime = image_file.content_type or "image/png"
+
+        # --- Convert to data URL ---
+        b64 = base64.b64encode(content).decode()
+        data_url = f"data:{mime};base64,{b64}"
+
+        # --- Reuse your schema ---
+        request_obj = PromptRequest(
+            provider=provider,
+            model=model,
+            prompt=prompt,
+            images=[data_url],
+            system=system,
+            temperature=temperature,
+            max_new_tokens=max_new_tokens,
+        )
+
+        # --- Reuse your pipeline ---
+        response = await prompt_service.handle_prompt(request_obj)
+
+    except ProviderNotSupportedError as e:
+        logger.error(f"Provider not supported: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+    except LLMConnectionError as e:
+        logger.error(f"LLM connection error: {e}")
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        logger.error(f"Unexpected error: {e}")
+        raise HTTPException(status_code=500, detail="Internal server error")
+
+    logger.success(f"Final response: {response}")
+    return response

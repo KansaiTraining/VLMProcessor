@@ -146,3 +146,12 @@ async def infer_file(
 
     logger.success(f"Final response: {response}")
     return response
+
+
+
+# ------------------------- 
+# Health check 
+# -------------------------
+@app.get("/")
+def root(): 
+    return {"status": "ok", "message": "VLM Processor API is running"}

@@ -63,6 +63,7 @@ async def lifespan(app: FastAPI):
 
     await ollama_client.close()
     await bedrock_client.close()
+    await altbedrock_client.close()
 
 
 app = FastAPI(title="VLM Processor API", lifespan=lifespan)

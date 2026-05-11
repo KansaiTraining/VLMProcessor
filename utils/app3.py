@@ -2,12 +2,14 @@ import gradio as gr
 import requests
 import base64
 import mimetypes
+from loguru import logger
 
 API_URL = "http://localhost:8000/infer"  # your main API
 
 
 def image_to_data_url(image_path: str) -> str:
     mime, _ = mimetypes.guess_type(image_path)
+    logger.info(f"Guessed MIME type: {mime} for file: {image_path}")
     if mime is None:
         mime = "image/png"
     with open(image_path, "rb") as f:
@@ -77,4 +79,4 @@ with gr.Blocks() as demo:
         fn=call_api, inputs=[provider, model, prompt, image, mode], outputs=output
     )
 
-demo.launch()
+demo.launch(server_name="0.0.0.0",server_port=7861)

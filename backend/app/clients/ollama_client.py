@@ -40,7 +40,7 @@ class OllamaClient:
             "stream": False,
         }
 
-        logger.debug(images)
+        logger.debug(type(images))
         # 👇 NEW: format handling
         if format:
             logger.debug(f"Using format: {format}")

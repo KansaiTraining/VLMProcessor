@@ -23,6 +23,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+MAX_LEN = 80
 
 def get_prompt_service(request: Request):
     return request.app.state.prompt_service
@@ -74,7 +75,14 @@ app = FastAPI(title="VLM Processor API", lifespan=lifespan)
 async def infer(
     request: PromptRequest, prompt_service: PromptService = Depends(get_prompt_service)
 ):
-    logger.debug(f"Request.images = {request.images}")
+  
+
+    preview_images = [
+        img if len(img) <= MAX_LEN else img[:MAX_LEN] + "..."
+        for img in request.images
+    ]
+
+    logger.debug(f"Request.images = {preview_images}")
     logger.info(f"Received request for provider={request.provider}")
 
     try:

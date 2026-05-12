@@ -48,7 +48,7 @@ class AltBedrockClient:
             payload["images"] = images
         # -----------------------------------
 
-        logger.debug(f"Constructed payload: {payload}")
+        logger.debug(f"Constructed payload: {list(payload.keys())}")
         logger.info(f"Sending payload to AltBedrock API: {list(payload.keys())}")
 
         try:

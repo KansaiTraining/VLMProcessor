@@ -39,7 +39,7 @@ class OllamaClient:
             },
             "stream": False,
         }
-
+        logger.debug(f"Temperature set at {temperature}")
         logger.debug(type(images))
         # 👇 NEW: format handling
         if format:

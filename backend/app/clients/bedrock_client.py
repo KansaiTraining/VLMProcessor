@@ -31,6 +31,7 @@ class BedrockClient:
             "max_new_tokens": max_new_tokens,
         }
 
+        logger.debug(f"Temperature set at {temperature}")
         # ignore it for now
         if format:
             logger.debug(f"Format '{format}' ignored for Bedrock")

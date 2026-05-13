@@ -17,7 +17,7 @@ def image_to_data_url(image_path: str) -> str:
     return f"data:{mime};base64,{b64}"
 
 
-def call_api(provider, model, prompt, image, mode):
+def call_api(provider, model, prompt, image, mode, temperature):
     if image is None:
         return "Please upload an image."
 
@@ -37,6 +37,7 @@ def call_api(provider, model, prompt, image, mode):
         "model": model,
         "prompt": prompt,
         "images": images,
+        "temperature": temperature,
     }
 
     try:
@@ -68,7 +69,11 @@ with gr.Blocks() as demo:
     image = gr.Image(type="filepath", label="Upload Image")
 
     mode = gr.Radio(
-        choices=["file_path", "data_url"], value="file_path", label="Image Sending Mode"
+        choices=["data_url", "file_path"], value="data_url", label="Image Sending Mode"
+    )
+
+    temperature = gr.Slider(
+        minimum=0.0, maximum=1.0, value=0.0, step=0.01, label="Temperature"
     )
 
     output = gr.Textbox(label="Response", lines=10)
@@ -76,7 +81,9 @@ with gr.Blocks() as demo:
     btn = gr.Button("Send")
 
     btn.click(
-        fn=call_api, inputs=[provider, model, prompt, image, mode], outputs=output
+        fn=call_api,
+        inputs=[provider, model, prompt, image, mode, temperature],
+        outputs=output,
     )
 
-demo.launch(server_name="0.0.0.0",server_port=7861)
+demo.launch(server_name="0.0.0.0", server_port=7861)

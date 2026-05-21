@@ -35,6 +35,12 @@ class InferenceRequest(BaseModel):
     temperature: float = 0.3
     max_tokens: int = 512
 
+# Models with strict schema that do not accept temperature
+no_temp_models = [
+        'jp.anthropic.claude-opus-4-7',
+        # 'other-strict-model-id'
+    ]
+
 
 # ===== Helpers =====
 def load_api_key(path: Path) -> str:
@@ -128,13 +134,20 @@ def call_bedrock_sync(payload: InferenceRequest):
 
     logger.debug(f"Images received in proxy: {len(payload.images) if payload.images else 0}")
 
+    inference_config = {
+        "maxTokens": payload.max_tokens,
+    }
+    
+
+    if payload.model_id in no_temp_models:
+        logger.warning(f"Model {payload.model_id} does not accept temperature. Ignoring it")
+    else:
+        inference_config["temperature"]= payload.temperature
+
     response = client.converse(
         modelId=payload.model_id,
         messages=messages,
-        inferenceConfig={
-            "maxTokens": payload.max_tokens,
-            "temperature": payload.temperature,
-        },
+        inferenceConfig=inference_config,
     )
 
     return {

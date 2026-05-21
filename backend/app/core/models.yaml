@@ -4,6 +4,9 @@ providers:
       - llava:latest
       - bakllava:latest
       - llama3.2-vision:latest
+      - qwen2.5vl:latest
+      - qwen3-vl:latest
+      - qwen2.5vl:32b
 
   bedrock:
     models:
@@ -13,5 +16,9 @@ providers:
   altbedrock:
     models:
       - apac.anthropic.claude-sonnet-4-20250514-v1:0
-      - global.anthropic.claude-opus-4-6-v1
+
       - apac.amazon.nova-pro-v1:0
+
+      - jp.anthropic.claude-sonnet-4-6
+      - jp.anthropic.claude-opus-4-7
+

@@ -3,8 +3,23 @@ import requests
 import base64
 import mimetypes
 from loguru import logger
+import yaml
+from pathlib import Path
+
+CONFIG_FILE = Path(__file__).parent / "models.yaml"
+
+with open(CONFIG_FILE, "r") as f:
+    MODEL_CONFIG = yaml.safe_load(f)
 
 API_URL = "http://localhost:8000/infer"
+
+def get_models(provider):
+    return (
+        MODEL_CONFIG.get("providers", {})
+        .get(provider, {})
+        .get("models", [])
+    )
+
 
 
 def image_to_data_url(image_path: str) -> str:
@@ -86,6 +101,20 @@ def call_api(provider, model, prompt, image, mode, temperature):
     except Exception as e:
         return f"Error: {e}"
 
+def update_models(provider):
+
+    models = get_models(provider)
+
+    if not models:
+        return gr.Dropdown(
+            choices=[],
+            value=None
+        )
+
+    return gr.Dropdown(
+        choices=models,
+        value=models[0]
+    )
 
 with gr.Blocks() as demo:
 
@@ -103,9 +132,15 @@ with gr.Blocks() as demo:
             label="Provider"
         )
 
-        model = gr.Textbox(
-            label="Model name",
-            placeholder="e.g. llava, claude-sonnet..."
+        # model = gr.Textbox(
+        #     label="Model name",
+        #     placeholder="e.g. llava, claude-sonnet..."
+        # )
+
+        model = gr.Dropdown(
+            choices=get_models("ollama"),
+            value=get_models("ollama")[0],
+            label="Model"
         )
 
     prompt = gr.Textbox(label="Prompt", lines=4)
@@ -228,6 +263,12 @@ with gr.Blocks() as demo:
             temperature
         ],
         outputs=output,
+    )
+
+    provider.change(
+        fn=update_models,
+        inputs=provider,
+        outputs=model
     )
 
 demo.launch(server_name="0.0.0.0", server_port=7861)

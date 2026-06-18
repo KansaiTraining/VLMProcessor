@@ -1,0 +1,20 @@
+providers:
+  ollama:
+    models:
+      - qwen2.5vl:latest
+      - qwen3-vl:latest
+
+
+  bedrock:
+    models:
+      - anthropic.claude-3-sonnet
+      - anthropic.claude-3-haiku
+  
+  altbedrock:
+    models:
+      - jp.anthropic.claude-sonnet-4-6
+      - jp.anthropic.claude-opus-4-7
+      - apac.anthropic.claude-sonnet-4-20250514-v1:0
+      - apac.amazon.nova-pro-v1:0
+
+

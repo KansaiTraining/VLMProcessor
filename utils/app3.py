@@ -4,6 +4,7 @@ import base64
 import mimetypes
 from loguru import logger
 import yaml
+import time
 from pathlib import Path
 
 CONFIG_FILE = Path(__file__).parent / "models.yaml"
@@ -68,7 +69,12 @@ def select_gallery_image(evt: gr.SelectData, file_paths):
 def call_api(provider, model, prompt, image, mode, temperature):
 
     if image is None:
-        return "Please upload/select an image."
+        return (
+            "Please upload/select an image.",
+            "⏱️ Response Time: -"
+        )
+    
+    start_time = time.perf_counter()
 
     image_path = image
 
@@ -79,7 +85,10 @@ def call_api(provider, model, prompt, image, mode, temperature):
         images = [image_to_data_url(image_path)]
 
     else:
-        return "Invalid mode"
+        return (
+            "Invalid mode",
+            "⏱️ Response Time: -"
+        )
 
     payload = {
         "provider": provider,
@@ -94,12 +103,15 @@ def call_api(provider, model, prompt, image, mode, temperature):
 
         response.raise_for_status()
 
+        elapsed = time.perf_counter() - start_time
+
         result = response.json()
 
-        return result.get("response") or result.get("text") or str(result)
+        return result.get("response") or result.get("text") or str(result),  f"⏱️ Response Time: {elapsed:.2f} sec"
 
     except Exception as e:
-        return f"Error: {e}"
+        elapsed = time.perf_counter() - start_time
+        return f"Error: {e}",  f"⏱️ Response Time: {elapsed:.2f} sec"
 
 def update_models(provider):
 
@@ -250,6 +262,8 @@ with gr.Blocks() as demo:
 
     output = gr.Textbox(label="Response", lines=10)
 
+    response_time = gr.Markdown("⏱️ Response Time: -")
+
     btn = gr.Button("Send")
 
     btn.click(
@@ -262,7 +276,7 @@ with gr.Blocks() as demo:
             mode,
             temperature
         ],
-        outputs=output,
+        outputs=[output, response_time],
     )
 
     provider.change(

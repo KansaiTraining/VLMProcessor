@@ -12,6 +12,9 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from loguru import logger
 
+from botocore.exceptions import ClientError
+import traceback
+
 # ===== Config =====
 KEY_FILE = Path(__file__).parent / "BEDROCK_KEY"
 REGION = "ap-northeast-1"
@@ -144,11 +147,26 @@ def call_bedrock_sync(payload: InferenceRequest):
     else:
         inference_config["temperature"]= payload.temperature
 
-    response = client.converse(
-        modelId=payload.model_id,
-        messages=messages,
-        inferenceConfig=inference_config,
-    )
+    logger.info(f"Calling model: {payload.model_id}")
+    logger.info(f"Images: {len(payload.images) if payload.images else 0}")
+    logger.info(f"Max tokens: {payload.max_tokens}")
+
+    try:
+        response = client.converse(
+            modelId=payload.model_id,
+            messages=messages,
+            inferenceConfig=inference_config,
+        )
+
+    except ClientError as e:
+        logger.error("=== BEDROCK CLIENT ERROR ===")
+        logger.error(e.response)
+        raise
+
+    except Exception:
+        logger.error("=== UNEXPECTED ERROR ===")
+        logger.error(traceback.format_exc())
+        raise
 
     return {
         "text": response["output"]["message"]["content"][0]["text"],
